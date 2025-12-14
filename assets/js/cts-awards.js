@@ -717,15 +717,15 @@
 					stripHtml(award.content),
 					25
 				);
-				html += `<div class="cts-award-description">${escapeHtml(
+				html += `<p class="cts-award-description">${escapeHtml(
 					truncatedContent
-				)}</div>`;
+				)}</p>`;
 			}
 
 			const recipientsLabel =
 				window.ctsAwardsAjax?.strings?.awardRecipients ||
 				"Award Recipients";
-			html += `<div class="cts-award-recipients" role="region" aria-label="${escapeHtml(
+			html += `<section class="cts-award-recipients" aria-label="${escapeHtml(
 				recipientsLabel
 			)}">`;
 
@@ -767,7 +767,7 @@
 				}
 			}
 
-			html += "</div>";
+			html += "</section>";
 
 			return html;
 		} catch (error) {
@@ -780,12 +780,12 @@
 	function generateRecipientHTML(recipient) {
 		if (!recipient) return "";
 
-		let html = '<div class="cts-recipient" tabindex="0">';
+		let html = '<article class="cts-recipient" tabindex="0">';
 
 		html += '<div class="cts-recipient-content">';
 
 		// Photo
-		html += '<div class="cts-recipient-photo">';
+		html += '<figure class="cts-recipient-photo">';
 		if (recipient.photo) {
 			const recipientName = [recipient.fname, recipient.lname]
 				.filter(Boolean)
@@ -801,15 +801,15 @@
 			html +=
 				'<span class="dashicons dashicons-admin-users" aria-hidden="true"></span>';
 		}
-		html += "</div>";
+		html += "</figure>";
 
 		html += '<div class="cts-recipient-details">';
 
 		// Year (displayed first in details if available)
 		if (recipient.year) {
-			html += `<div class="cts-recipient-year">${escapeHtml(
+			html += `<time class="cts-recipient-year" datetime="${escapeHtml(
 				recipient.year
-			)}</div>`;
+			)}">${escapeHtml(recipient.year)}</time>`;
 		}
 
 		// Name and Title combined
@@ -817,23 +817,27 @@
 			.filter(Boolean)
 			.join(" ");
 		if (recipientName || recipient.title) {
-			html += '<div class="cts-recipient-name-title">';
+			html += '<p class="cts-recipient-name-title">';
 			if (recipientName) {
 				html += `${escapeHtml(recipientName)}`;
 			}
 			if (recipient.title) {
 				html += recipientName
-					? `, ${escapeHtml(recipient.title)}`
-					: escapeHtml(recipient.title);
+					? `, <span class="cts-recipient-position">${escapeHtml(
+							recipient.title
+					  )}</span>`
+					: `<span class="cts-recipient-position">${escapeHtml(
+							recipient.title
+					  )}</span>`;
 			}
-			html += "</div>";
+			html += "</p>";
 		}
 
 		// Organization
 		if (recipient.organization) {
-			html += `<div class="cts-recipient-org"><strong>Location:</strong> ${escapeHtml(
+			html += `<p class="cts-recipient-org"><strong>Location:</strong> <span class="cts-recipient-location">${escapeHtml(
 				recipient.organization
-			)}</div>`;
+			)}</span></p>`;
 		}
 
 		// Abstract Title
@@ -841,12 +845,12 @@
 			const abstractLabel =
 				window.ctsAwardsAjax?.strings?.abstractTitle ||
 				"Abstract Title:";
-			html += `<div class="cts-recipient-abstract"><strong>${abstractLabel}</strong> ${escapeHtml(
+			html += `<p class="cts-recipient-abstract"><strong>${abstractLabel}</strong> <cite>${escapeHtml(
 				recipient.abstract_title
-			)}</div>`;
+			)}</cite></p>`;
 		}
 
-		html += "</div></div></div>"; // Close cts-recipient-details, cts-recipient-content, and cts-recipient
+		html += "</div></div></article>"; // Close cts-recipient-details, cts-recipient-content, and cts-recipient
 
 		return html;
 	}

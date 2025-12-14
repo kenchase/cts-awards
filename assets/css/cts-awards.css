@@ -266,6 +266,14 @@
 	flex: 1;
 }
 
+.cts-recipient-name-title {
+	margin-bottom: var(--space-2);
+}
+
+.cts-recipient-details > p {
+	margin-bottom: var(--space-1);
+}
+
 .cts-recipient-details > div {
 	margin-bottom: 0;
 }

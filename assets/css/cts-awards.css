@@ -155,11 +155,10 @@
 	color: var(--text-slate-900);
 }
 
-/* Awards Grid */
+/* Awards Grid - Masonry Layout */
 .cts-awards-grid {
-	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
-	gap: var(--space-5);
+	column-count: 3;
+	column-gap: var(--space-5);
 	margin-top: var(--space-5);
 }
 
@@ -171,6 +170,10 @@
 	padding: var(--space-5);
 	box-shadow: var(--shadow);
 	transition: var(--transition-shadow);
+	break-inside: avoid;
+	margin-bottom: var(--space-5);
+	display: inline-block;
+	width: 100%;
 }
 
 .cts-award-card:hover {
@@ -334,9 +337,15 @@
 }
 
 /* Responsive Design */
+@media (max-width: 1200px) and (min-width: 769px) {
+	.cts-awards-grid {
+		column-count: 2;
+	}
+}
+
 @media (max-width: 768px) {
 	.cts-awards-grid {
-		grid-template-columns: 1fr;
+		column-count: 1;
 	}
 
 	.cts-recipient-content {

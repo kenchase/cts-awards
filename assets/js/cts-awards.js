@@ -707,9 +707,14 @@
 				return null;
 			}
 
-			let html = `<h3 class="cts-award-title">${escapeHtml(
-				award.title
-			)}</h3>`;
+			let html = '';
+			
+			// Award title - wrap in link if page_url exists
+			if (award.page_url && isValidUrl(award.page_url)) {
+				html += `<h3 class="cts-award-title"><a href="${escapeHtml(award.page_url)}">${escapeHtml(award.title)}</a></h3>`;
+			} else {
+				html += `<h3 class="cts-award-title">${escapeHtml(award.title)}</h3>`;
+			}
 
 			// Award description
 			if (award.content) {

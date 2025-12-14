@@ -364,6 +364,12 @@ function cts_awards_get_awards($request)
             });
         }
 
+        // Get custom page URL if exists
+        $page_url = '';
+        if (function_exists('get_field')) {
+            $page_url = get_field('cts_awd_page', $award->ID);
+        }
+
         $formatted_awards[] = array(
             'id' => $award->ID,
             'title' => $award->post_title,
@@ -372,6 +378,7 @@ function cts_awards_get_awards($request)
             'permalink' => get_permalink($award->ID),
             'categories' => $formatted_categories,
             'recipients' => $formatted_recipients,
+            'page_url' => $page_url ? esc_url($page_url) : '',
         );
     }
 

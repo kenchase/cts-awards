@@ -5,7 +5,7 @@
 **Requires at least:** 4.5  
 **Tested up to:** 6.8.3  
 **Requires PHP:** 5.6  
-**Stable tag:** 1.0.0  
+**Stable tag:** 1.1.0  
 **License:** GPLv2 or later  
 **License URI:** https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -157,13 +157,45 @@ Retrieve awards with advanced filtering options.
 
 ```json
 {
-  "awards": [...],
-  "pagination": {
-    "total_awards": 50,
-    "total_pages": 5,
-    "current_page": 1,
-    "per_page": 12
-  }
+	"cards": [
+		{
+			"award": {
+				"id": 123,
+				"title": "Excellence Award",
+				"content": "Award description",
+				"date": "2023-01-15 10:30:00",
+				"permalink": "https://example.com/awards/excellence-award/",
+				"categories": [
+					{
+						"id": 5,
+						"name": "Excellence",
+						"slug": "excellence"
+					}
+				],
+				"page_url": "https://example.com/award-page/"
+			},
+			"recipients": [
+				{
+					"year": "2023",
+					"fname": "John",
+					"lname": "Doe",
+					"title": "Professor",
+					"organization": "University Name",
+					"abstract_title": "Research Title",
+					"photo": "https://example.com/photo.jpg"
+				}
+			],
+			"primary_year": 2023
+		}
+	],
+	"pagination": {
+		"current_page": 1,
+		"per_page": 12,
+		"total_cards": 50,
+		"total_pages": 5,
+		"has_next_page": true,
+		"has_prev_page": false
+	}
 }
 ```
 
@@ -233,6 +265,12 @@ Yes, the plugin includes a POT file for translations and uses WordPress internat
 
 ## Changelog
 
+### 1.1.0
+
+-   Major update to layout
+-   Add ability to link awards card titles to a page
+-   Version update
+
 ### 1.0.0
 
 -   Initial release
@@ -246,6 +284,10 @@ Yes, the plugin includes a POT file for translations and uses WordPress internat
 -   Build process for optimized assets
 
 ## Upgrade Notice
+
+### 1.1.0
+
+Major layout improvements and added link functionality for award card titles.
 
 ### 1.0.0
 

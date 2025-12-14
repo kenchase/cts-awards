@@ -8,7 +8,7 @@
  * Author URI:      https://www.dalendesign.com/
  * Text Domain:     cts-awards
  * Domain Path:     /languages
- * Version:         1.0.0
+ * Version:         1.1.0
  *
  * @package         CTSAwards
  */
@@ -22,7 +22,7 @@ if (!defined('ABSPATH')) {
 
 // Define plugin constants
 if (!defined('CTS_AWARDS_VERSION')) {
-    define('CTS_AWARDS_VERSION', '1.0.0');
+    define('CTS_AWARDS_VERSION', '1.1.0');
 }
 
 if (!defined('CTS_AWARDS_PLUGIN_DIR')) {
@@ -38,7 +38,8 @@ if (!defined('CTS_AWARDS_PLUGIN_URL')) {
  * 
  * @since 1.0.0
  */
-function cts_awards_load_textdomain() {
+function cts_awards_load_textdomain()
+{
     load_plugin_textdomain(
         'cts-awards',
         false,
@@ -69,14 +70,14 @@ function cts_awards_acf_missing_notice()
     if (!current_user_can('install_plugins')) {
         return;
     }
-    
+
     if (!cts_awards_is_acf_active()) {
         $message = sprintf(
             '<strong>%s:</strong> %s',
             esc_html__('CTS Awards', 'cts-awards'),
             esc_html__('This plugin requires Advanced Custom Fields to be installed and activated.', 'cts-awards')
         );
-        
+
         printf('<div class="notice notice-error"><p>%s</p></div>', $message);
     }
 }
@@ -97,7 +98,7 @@ function cts_awards_activation_hook()
             array('back_link' => true)
         );
     }
-    
+
     // Flush rewrite rules to ensure custom post types work
     flush_rewrite_rules();
 }

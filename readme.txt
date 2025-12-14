@@ -4,7 +4,7 @@ Tags: awards, custom-post-type, rest-api, search, filter, ajax, acf
 Requires at least: 4.5
 Tested up to: 6.8.3
 Requires PHP: 5.6
-Stable tag: 1.0.0
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -36,6 +36,11 @@ For detailed documentation, development setup, and API reference, see the [GitHu
 4. The Awards post type and category taxonomy will be automatically created
 
 == Changelog ==
+
+= 1.1.0 =
+* Major update to layout
+* Add ability to link awards card titles to a page
+* Version update
 
 = 1.0.0 =
 * Initial release

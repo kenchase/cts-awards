@@ -671,17 +671,25 @@
 			}
 
 			const cardDiv = document.createElement("div");
-			cardDiv.className = "cts-award-card cts-award-year-card";
+			cardDiv.className = "cts-award-card";
 			cardDiv.setAttribute("role", "listitem");
 
 			const cardContent = generateAwardCardHTML(
 				cardData.award,
-				cardData.year,
 				cardData.recipients || []
 			);
 
 			if (cardContent) {
 				cardDiv.innerHTML = cardContent;
+
+				// Attach show more/less event listener
+				const showMoreBtn = cardDiv.querySelector(
+					".cts-show-more-recipients"
+				);
+				if (showMoreBtn) {
+					showMoreBtn.addEventListener("click", toggleRecipients);
+				}
+
 				return cardDiv;
 			}
 
@@ -693,7 +701,7 @@
 	}
 
 	// Generate HTML for award card
-	function generateAwardCardHTML(award, year, recipients) {
+	function generateAwardCardHTML(award, recipients) {
 		try {
 			if (!award?.title) {
 				return null;
@@ -701,7 +709,7 @@
 
 			let html = `<h3 class="cts-award-title">${escapeHtml(
 				award.title
-			)} <span class="cts-award-year-badge">(${year})</span></h3>`;
+			)}</h3>`;
 
 			// Award description
 			if (award.content) {
@@ -714,12 +722,49 @@
 				)}</div>`;
 			}
 
-			html += '<div class="cts-award-recipients">';
+			const recipientsLabel =
+				window.ctsAwardsAjax?.strings?.awardRecipients ||
+				"Award Recipients";
+			html += `<div class="cts-award-recipients" role="region" aria-label="${escapeHtml(
+				recipientsLabel
+			)}">`;
 
-			if (Array.isArray(recipients)) {
-				recipients.forEach((recipient) => {
+			if (Array.isArray(recipients) && recipients.length > 0) {
+				// Show first 3 recipients
+				const visibleRecipients = recipients.slice(0, 3);
+				const hiddenRecipients = recipients.slice(3);
+
+				visibleRecipients.forEach((recipient) => {
 					html += generateRecipientHTML(recipient);
 				});
+
+				// Add hidden recipients if more than 3
+				if (hiddenRecipients.length > 0) {
+					const hiddenId = `recipients-hidden-${award.id}`;
+					html += `<div id="${hiddenId}" class="cts-recipients-hidden" aria-hidden="true">`;
+					hiddenRecipients.forEach((recipient) => {
+						html += generateRecipientHTML(recipient);
+					});
+					html += "</div>";
+
+					// Add show more/less toggle button
+					const count = hiddenRecipients.length;
+					const plural =
+						count !== 1
+							? window.ctsAwardsAjax?.strings?.moreRecipients ||
+							  "more recipients"
+							: window.ctsAwardsAjax?.strings?.moreRecipient ||
+							  "more recipient";
+					const ariaLabel = `Show ${count} ${plural} for ${escapeHtml(
+						award.title
+					)}`;
+
+					html += `<button class="cts-show-more-recipients" type="button" aria-expanded="false" aria-controls="${hiddenId}" aria-label="${ariaLabel}">`;
+					html +=
+						'<span class="dashicons dashicons-arrow-down-alt2"></span>';
+					html += `<span class="toggle-text">Show ${count} ${plural}</span>`;
+					html += "</button>";
+				}
 			}
 
 			html += "</div>";
@@ -735,7 +780,16 @@
 	function generateRecipientHTML(recipient) {
 		if (!recipient) return "";
 
-		let html = '<div class="cts-recipient">';
+		let html = '<div class="cts-recipient" tabindex="0">';
+
+		// Year badge (displayed above recipient info if available)
+		if (recipient.year) {
+			html += `<div class="cts-recipient-year">(${escapeHtml(
+				recipient.year
+			)})</div>`;
+		}
+
+		html += '<div class="cts-recipient-content">';
 
 		// Photo
 		html += '<div class="cts-recipient-photo">';
@@ -797,9 +851,78 @@
 			)}</div>`;
 		}
 
-		html += "</div></div>";
+		html += "</div></div></div>"; // Close cts-recipient-details, cts-recipient-content, and cts-recipient
 
 		return html;
+	}
+
+	// Toggle show more/less recipients
+	function toggleRecipients(event) {
+		try {
+			const button = event.currentTarget;
+			const card = button.closest(".cts-award-card");
+			if (!card) return;
+
+			const hiddenContainer = card.querySelector(
+				".cts-recipients-hidden"
+			);
+			const toggleText = button.querySelector(".toggle-text");
+			const icon = button.querySelector(".dashicons");
+
+			if (!hiddenContainer || !toggleText || !icon) return;
+
+			const isExpanded = button.getAttribute("aria-expanded") === "true";
+
+			if (isExpanded) {
+				// Collapse
+				hiddenContainer.style.maxHeight = "0";
+				hiddenContainer.style.opacity = "0";
+				hiddenContainer.setAttribute("aria-hidden", "true");
+				button.setAttribute("aria-expanded", "false");
+				icon.classList.remove("dashicons-arrow-up-alt2");
+				icon.classList.add("dashicons-arrow-down-alt2");
+
+				// Count hidden recipients
+				const hiddenCount =
+					hiddenContainer.querySelectorAll(".cts-recipient").length;
+				const plural =
+					hiddenCount !== 1
+						? window.ctsAwardsAjax?.strings?.moreRecipients ||
+						  "more recipients"
+						: window.ctsAwardsAjax?.strings?.moreRecipient ||
+						  "more recipient";
+				toggleText.textContent = `Show ${hiddenCount} ${plural}`;
+
+				// Return focus to button
+				button.focus();
+			} else {
+				// Expand
+				hiddenContainer.style.maxHeight = "9999px";
+				hiddenContainer.style.opacity = "1";
+				hiddenContainer.setAttribute("aria-hidden", "false");
+				button.setAttribute("aria-expanded", "true");
+				icon.classList.remove("dashicons-arrow-down-alt2");
+				icon.classList.add("dashicons-arrow-up-alt2");
+				toggleText.textContent =
+					window.ctsAwardsAjax?.strings?.showLess || "Show less";
+
+				// Move focus to first newly revealed recipient after animation completes
+				setTimeout(() => {
+					const firstHiddenRecipient =
+						hiddenContainer.querySelector(".cts-recipient");
+					if (firstHiddenRecipient) {
+						firstHiddenRecipient.focus();
+						// Subtle scroll to keep it in view
+						firstHiddenRecipient.scrollIntoView({
+							behavior: "smooth",
+							block: "nearest",
+						});
+					}
+				}, 320); // Wait for CSS transition (300ms) plus small buffer
+			}
+		} catch (error) {
+			handleError(error, "Toggle Recipients");
+		}
 	}
 
 	// Update filter information display

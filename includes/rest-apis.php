@@ -355,6 +355,15 @@ function cts_awards_get_awards($request)
             }
         }
 
+        // Sort recipients by year (descending - most recent first)
+        if (!empty($formatted_recipients)) {
+            usort($formatted_recipients, function ($a, $b) {
+                $year_a = !empty($a['year']) ? intval($a['year']) : 0;
+                $year_b = !empty($b['year']) ? intval($b['year']) : 0;
+                return $year_b - $year_a;
+            });
+        }
+
         $formatted_awards[] = array(
             'id' => $award->ID,
             'title' => $award->post_title,
@@ -366,59 +375,43 @@ function cts_awards_get_awards($request)
         );
     }
 
-    // Since awards can have multiple recipient years, we need to create year-based cards for pagination
-    $award_year_cards = array();
+    // Create award-based cards (one card per award with all matching recipients)
+    $award_cards = array();
 
     foreach ($formatted_awards as $award) {
-        if (!empty($award['recipients'])) {
-            // Group recipients by year
-            $recipients_by_year = array();
-
-            foreach ($award['recipients'] as $recipient) {
-                $recipient_year = !empty($recipient['year']) ? $recipient['year'] : 0;
-                if (!isset($recipients_by_year[$recipient_year])) {
-                    $recipients_by_year[$recipient_year] = array();
-                }
-                $recipients_by_year[$recipient_year][] = $recipient;
-            }
-
-            // Create cards for each year
-            foreach ($recipients_by_year as $award_year => $year_recipients) {
-                $award_year_cards[] = array(
-                    'award' => $award,
-                    'year' => $award_year,
-                    'recipients' => $year_recipients,
-                    'sort_key' => $award_year . '_' . $award['title'] // For consistent sorting
-                );
-            }
-        } else {
-            // Award with no recipients
-            $award_year_cards[] = array(
-                'award' => $award,
-                'year' => 0,
-                'recipients' => array(),
-                'sort_key' => '0_' . $award['title']
-            );
+        // Skip awards with no recipients after filtering
+        if (empty($award['recipients'])) {
+            continue;
         }
+
+        // Get primary year (most recent) for sorting
+        $primary_year = 0;
+        if (!empty($award['recipients']) && !empty($award['recipients'][0]['year'])) {
+            $primary_year = intval($award['recipients'][0]['year']);
+        }
+
+        $award_cards[] = array(
+            'award' => $award,
+            'recipients' => $award['recipients'],
+            'primary_year' => $primary_year,
+        );
     }
 
-    // Sort cards by year (descending) then by award title
-    usort($award_year_cards, function ($a, $b) {
-        $year_comparison = $b['year'] - $a['year'];
-        if ($year_comparison !== 0) return $year_comparison;
+    // Sort cards by award title (alphabetically)
+    usort($award_cards, function ($a, $b) {
         return strcmp($a['award']['title'], $b['award']['title']);
     });
 
     // Apply numberposts limit if specified (and not -1)
     if ($numberposts > 0) {
-        $award_year_cards = array_slice($award_year_cards, 0, $numberposts);
+        $award_cards = array_slice($award_cards, 0, $numberposts);
     }
 
-    // Calculate pagination
-    $total_cards = count($award_year_cards);
+    // Calculate pagination - now based on awards, not year-cards
+    $total_cards = count($award_cards);
     $total_pages = ceil($total_cards / $per_page);
     $offset = ($page - 1) * $per_page;
-    $paginated_cards = array_slice($award_year_cards, $offset, $per_page);
+    $paginated_cards = array_slice($award_cards, $offset, $per_page);
 
     // Prepare response with pagination metadata
     $response_data = array(

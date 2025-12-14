@@ -85,6 +85,11 @@ function cts_awards_enqueue_assets()
                 'organization' => __('Organization:', 'cts-awards'),
                 'abstractTitle' => __('Abstract Title:', 'cts-awards'),
                 'recipientPhoto' => __('Recipient photo', 'cts-awards'),
+                'showMoreFor' => __('Show %d more recipients for %s', 'cts-awards'),
+                'showLess' => __('Show less', 'cts-awards'),
+                'moreRecipient' => __('more recipient', 'cts-awards'),
+                'moreRecipients' => __('more recipients', 'cts-awards'),
+                'awardRecipients' => __('Award Recipients', 'cts-awards'),
             )
         ));
     }

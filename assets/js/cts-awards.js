@@ -782,13 +782,6 @@
 
 		let html = '<div class="cts-recipient" tabindex="0">';
 
-		// Year badge (displayed above recipient info if available)
-		if (recipient.year) {
-			html += `<div class="cts-recipient-year">(${escapeHtml(
-				recipient.year
-			)})</div>`;
-		}
-
 		html += '<div class="cts-recipient-content">';
 
 		// Photo
@@ -812,31 +805,33 @@
 
 		html += '<div class="cts-recipient-details">';
 
-		// Name
-		const recipientName = [recipient.fname, recipient.lname]
-			.filter(Boolean)
-			.join(" ");
-		if (recipientName) {
-			const recipientLabel =
-				window.ctsAwardsAjax?.strings?.recipient || "Recipient:";
-			html += `<div class="cts-recipient-name"><strong>${recipientLabel}</strong> ${escapeHtml(
-				recipientName
+		// Year (displayed first in details if available)
+		if (recipient.year) {
+			html += `<div class="cts-recipient-year">${escapeHtml(
+				recipient.year
 			)}</div>`;
 		}
 
-		// Title
-		if (recipient.title) {
-			const titleLabel = window.ctsAwardsAjax?.strings?.title || "Title:";
-			html += `<div class="cts-recipient-title"><strong>${titleLabel}</strong> ${escapeHtml(
-				recipient.title
-			)}</div>`;
+		// Name and Title combined
+		const recipientName = [recipient.fname, recipient.lname]
+			.filter(Boolean)
+			.join(" ");
+		if (recipientName || recipient.title) {
+			html += '<div class="cts-recipient-name-title">';
+			if (recipientName) {
+				html += `${escapeHtml(recipientName)}`;
+			}
+			if (recipient.title) {
+				html += recipientName
+					? `, ${escapeHtml(recipient.title)}`
+					: escapeHtml(recipient.title);
+			}
+			html += "</div>";
 		}
 
 		// Organization
 		if (recipient.organization) {
-			const orgLabel =
-				window.ctsAwardsAjax?.strings?.organization || "Organization:";
-			html += `<div class="cts-recipient-org"><strong>${orgLabel}</strong> ${escapeHtml(
+			html += `<div class="cts-recipient-org"><strong>Location:</strong> ${escapeHtml(
 				recipient.organization
 			)}</div>`;
 		}

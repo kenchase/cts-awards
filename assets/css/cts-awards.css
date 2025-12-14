@@ -225,10 +225,10 @@
 	margin-bottom: 0;
 }
 
-/* Recipient year badge - displayed above recipient info */
+/* Recipient year - displayed at top of details */
 .cts-recipient-year {
-	font-size: 14px;
-	font-weight: 600;
+	font-size: 12px;
+	font-weight: 700;
 	color: var(--text-slate-600);
 	margin-bottom: var(--space-2);
 }
@@ -267,7 +267,7 @@
 }
 
 .cts-recipient-details > div {
-	margin-bottom: var(--space-2);
+	margin-bottom: 0;
 }
 
 .cts-recipient-details > div:last-child {
